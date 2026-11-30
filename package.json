@@ -1,16 +1,15 @@
+
 {
   "name": "plantilla",
   "version": "1.0.0",
   "description": "Plantilla basado en ES",
   "main": "index.js",
-  "homepage": "https://fatimaraglez-wq.github.io/EXAMEN",
+  "homepage": "https://fatimaraglez-wq.github.io/Transpilador",
   "scripts": {
-    "start": "webpack serve --config webpack.config.js",
-  "build": "webpack --mode production",
-  "deploy": "npm run build",
+    "start": "webpack serve --config webpack.config.js --mode development",
+    "build": "webpack --mode production",
     "predeploy": "npm run build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "deploy": "gh-pages -d dist"
   },
   "author": "Fatima",
   "license": "MIT",
@@ -31,12 +30,12 @@
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@fortawesome/react-fontawesome": "^3.5.0",
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.8",
     "css-loader": "^7.1.5",
     "react-scripts": "^5.0.1",
     "style-loader": "^4.0.0",
-    "sweetalert2": "^11.26.25"
+    "sweetalert2": "^11.26.25",
+    "@fortawesome/react-fontawesome": "^3.5.0"
   }
 }
