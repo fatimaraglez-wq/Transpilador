@@ -1,49 +1,127 @@
+
 import './estilos.css';
+
 const convertirCodigo = () => {
     const codigoJava = document.getElementById('CodigoJava').value.trim();
+
     if (!codigoJava) {
-        alert('El campo no puede estar vacio. Por favor, ingrese codigo Java.');
+        alert('El campo no puede estar vacío. Por favor, ingrese código Java.');
         return;
     }
+
     if (!codigoJava.includes(';')) {
-        alert('El codigo ingresado no parece ser valido. Asegurese de incluir instrucciones terminadas con ";"');
+        alert('El código ingresado no parece ser válido. Asegúrese de incluir instrucciones terminadas con ";".');
         return;
     }
-    const codigoJS = codigoJava
-        .replace(/\b(int|String|boolean|float|double)\b/g, 'let')
-        .replace(/System\.out\.println\((.*?)\);/g, 'console.log($1);')
-        .replace(/\b(public static)?\s*(\w+)\s+(\w+)\(([^)]*)\)\s*\{([^}]*)\}/g, 'function $3($4) { $5 }')
-        .replace(/\b(private static)?\s*(\w+)\s+(\w+)\(([^)]*)\)\s*\{([^}]*)\}/g, 'function $3($4) { $5 }')
-        .replace(/\b(int|float|double|boolean|String)\[\]\s+(\w+)\s*=\s*\{([^}]+)\};/g, 'let $2 = [$3];')
-        .replace(/try\s*\{([^}]*)\}\s*catch\s*\((\w+)\s+(\w+)\)\s*\{([^}]*)\}/g, 'try { $1 } catch ($3) { $4 }')
-        .replace(/for\s*\((.*?)\)/g, 'for ($1)');
-        document.getElementById('ResultadoJS').textContent = codigoJS;
+
+    let codigoJS = codigoJava;
+
+    // Convertir declaración de clase
+    codigoJS = codigoJS.replace(
+        /\bpublic\s+class\s+(\w+)/g,
+        'class $1'
+    );
+
+    // Convertir método principal
+    codigoJS = codigoJS.replace(
+        /\bpublic\s+static\s+void\s+main\s*\(\s*String\s*\[\s*\]\s*\w+\s*\)/g,
+        'static main(args)'
+    );
+
+    // Convertir arreglos
+    codigoJS = codigoJS.replace(
+        /\b(int|float|double|boolean|String)\s*\[\s*\]\s*(\w+)\s*=\s*\{([^}]*)\}\s*;/g,
+        'const $2 = [$3];'
+    );
+
+    // Convertir impresión en pantalla
+    codigoJS = codigoJS.replace(
+        /System\.out\.println\s*\((.*?)\)\s*;/g,
+        'console.log($1);'
+    );
+
+    codigoJS = codigoJS.replace(
+        /System\.out\.print\s*\((.*?)\)\s*;/g,
+        'console.log($1);'
+    );
+
+    // Convertir variables
+    codigoJS = codigoJS.replace(
+        /\b(int|float|double|boolean|String|char)\s+(\w+)\s*=/g,
+        'let $2 ='
+    );
+
+    // Convertir métodos públicos y privados
+    codigoJS = codigoJS.replace(
+        /\b(public|private|protected)\s+static\s+(void|int|float|double|boolean|String)\s+(\w+)\s*\(([^)]*)\)/g,
+        'static $3($4)'
+    );
+
+    // Eliminar tipos de datos de los parámetros
+    codigoJS = codigoJS.replace(
+        /\b(int|float|double|boolean|String|char)\s+(\w+)(?=\s*[,)\]])/g,
+        '$2'
+    );
+
+    // Convertir catch
+    codigoJS = codigoJS.replace(
+        /catch\s*\(\s*(Exception|RuntimeException|IOException)\s+(\w+)\s*\)/g,
+        'catch ($2)'
+    );
+
+    // Eliminar modificadores de acceso restantes
+    codigoJS = codigoJS.replace(
+        /\b(public|private|protected)\s+/g,
+        ''
+    );
+
+    // Mostrar resultado
+    document.getElementById('ResultadoJS').textContent = codigoJS;
 };
+
+// Pegar código desde el portapapeles
 const pegarTexto = async () => {
     try {
         const texto = await navigator.clipboard.readText();
         document.getElementById('CodigoJava').value = texto;
-    } catch (err) {
-        alert('Error al acceder al portapapeles: ' + err.message);
+    } catch (error) {
+        alert(`Error al acceder al portapapeles: ${error.message}`);
     }
 };
+
+// Copiar código convertido
 const copiarTexto = async () => {
     try {
         const texto = document.getElementById('ResultadoJS').textContent;
+
+        if (!texto.trim()) {
+            alert('No hay código para copiar.');
+            return;
+        }
+
         await navigator.clipboard.writeText(texto);
+
         const alerta = document.getElementById('alertaTexto');
         alerta.style.display = 'block';
-        setTimeout(() => alerta.style.display = 'none', 2000);
-    } catch (err) {
-        alert('Error al copiar al portapapeles: ' + err.message);
+
+        setTimeout(() => {
+            alerta.style.display = 'none';
+        }, 2000);
+
+    } catch (error) {
+        alert(`Error al copiar al portapapeles: ${error.message}`);
     }
 };
+
+// Limpiar campos
 const limpiarCampos = () => {
     document.getElementById('CodigoJava').value = '';
     document.getElementById('ResultadoJS').textContent = '';
+    document.getElementById('alertaTexto').style.display = 'none';
 };
+
+// Eventos de los botones
 document.getElementById('convertirCodigo').addEventListener('click', convertirCodigo);
 document.getElementById('pegarTexto').addEventListener('click', pegarTexto);
 document.getElementById('copiarTexto').addEventListener('click', copiarTexto);
 document.getElementById('limpiarCampos').addEventListener('click', limpiarCampos);
-
